@@ -1,0 +1,9 @@
+import { Router } from "express";
+import auth from "../../middlewares/auth";
+import { StatsController } from "./stats.controller";
+
+const router = Router();
+
+router.get("/", auth("admin", "superadmin"), StatsController.getStats);
+
+export const StatsRoutes = router;
