@@ -4,5 +4,5 @@ export interface IMessage {
   phone?: string;
   subject: string;
   message: string;
-  status?: string;
+  status?: "new" | "read" | "replied";
 }

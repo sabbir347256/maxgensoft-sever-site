@@ -16,41 +16,67 @@ const ensureValidId = (id: string) => {
 };
 
 const getAll = catchAsync(async (req: Request, res: Response) => {
-  const { filter, sort, skip, limit, meta } = buildListQuery(req.query, searchFields);
+  const { filter, sort, skip, limit, meta } = buildListQuery(
+    req.query,
+    searchFields,
+  );
   const [data, total] = await Promise.all([
     Faq.find(filter).sort(sort).skip(skip).limit(limit),
     Faq.countDocuments(filter),
   ]);
-  sendResponse(res, { statusCode: 200, message: "FAQs retrieved successfully", data, meta: meta(total) });
+  sendResponse(res, {
+    statusCode: 200,
+    message: "FAQs retrieved successfully",
+    data,
+    meta: meta(total),
+  });
 });
 
 const getOne = catchAsync(async (req: Request, res: Response) => {
   ensureValidId(req.params.id);
   const data = await Faq.findById(req.params.id);
   if (!data) throw new AppError(404, "FAQ not found");
-  sendResponse(res, { statusCode: 200, message: "FAQ retrieved successfully", data });
+  sendResponse(res, {
+    statusCode: 200,
+    message: "FAQ retrieved successfully",
+    data,
+  });
 });
 
 const create = catchAsync(async (req: Request, res: Response) => {
-  const data = await Faq.create(pick(req.body, createFields));
-  sendResponse(res, { statusCode: 201, message: "FAQ created successfully", data });
+  const payload = pick(req.body, createFields);
+  const data = await Faq.create(payload);
+  sendResponse(res, {
+    statusCode: 201,
+    message: "FAQ created successfully",
+    data,
+  });
 });
 
 const update = catchAsync(async (req: Request, res: Response) => {
   ensureValidId(req.params.id);
-  const data = await Faq.findByIdAndUpdate(req.params.id, pick(req.body, updateFields), {
+  const payload = pick(req.body, updateFields);
+  const data = await Faq.findByIdAndUpdate(req.params.id, payload, {
     new: true,
     runValidators: true,
   });
   if (!data) throw new AppError(404, "FAQ not found");
-  sendResponse(res, { statusCode: 200, message: "FAQ updated successfully", data });
+  sendResponse(res, {
+    statusCode: 200,
+    message: "FAQ updated successfully",
+    data,
+  });
 });
 
 const remove = catchAsync(async (req: Request, res: Response) => {
   ensureValidId(req.params.id);
   const data = await Faq.findByIdAndDelete(req.params.id);
   if (!data) throw new AppError(404, "FAQ not found");
-  sendResponse(res, { statusCode: 200, message: "FAQ deleted successfully", data });
+  sendResponse(res, {
+    statusCode: 200,
+    message: "FAQ deleted successfully",
+    data,
+  });
 });
 
 export const FaqController = { getAll, getOne, create, update, remove };
